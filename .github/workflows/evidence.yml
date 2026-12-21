@@ -1,0 +1,49 @@
+name: Evidence and SDK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/python/utils
+            tests
+            sdk
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Check intervals and read a synthetic 2bit query
+        run: |
+          python -m pip install py2bit==1.0.2
+          python tests/test_loss_context.py --seed 229 --draws 1000
+          python tests/test_review_losses.py
+      - name: Test TypeScript and install the actual tarball offline
+        working-directory: sdk
+        run: |
+          npm ci --ignore-scripts
+          npm test
+          npm pack
+          mkdir -p "$RUNNER_TEMP/sdk-consumer"
+          package="$PWD/toga2-evidence-$(node -p 'require("./package.json").version').tgz"
+          cd "$RUNNER_TEMP/sdk-consumer"
+          npm install --prefix . --offline --ignore-scripts --no-audit --no-fund "$package"
+          PYTHON=/absent ./node_modules/.bin/toga2-evidence --demo --html demo.html > demo.json
+          test -s demo.html
+          python -c 'import json; d=json.load(open("demo.json")); assert d["synthetic"] and len(d["records"]) == 6'

@@ -1,10 +1,11 @@
 name: TOGA2 CI
 
 on:
-  push:
-    branches: [ main, master, develop ]
-  pull_request:
-    branches: [ main, master, develop ]
+  # Full native builds train models and compile all submodules. Run on demand.
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build-and-test:
@@ -183,6 +184,13 @@ jobs:
 
           source toga2/bin/activate
           make train_models
+
+      - name: Test spanning chains against compiled modules
+        run: |
+          source toga2/bin/activate
+          export PYTHONPATH="$PWD/src/python:$PWD/src/python/modules"
+          python tests/test_spanning_chain.py
+          python tests/simulate_spanning_chain.py --seed 229 --layouts 500
 
       - name: Final integration test
         run: |
