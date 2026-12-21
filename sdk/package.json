@@ -1,6 +1,6 @@
 {
   "name": "@toga2-sdk/evidence",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Review TOGA2 projections and assembly gaps in TypeScript, Node and the browser",
   "license": "MIT",
   "publishConfig": {
