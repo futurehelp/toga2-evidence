@@ -37,6 +37,7 @@ from modules.cesar_wrapper_constants import (
     HG38_NON_CANON_U12_DONOR,
     LARGE_EXON_UNALIGNED_WARNING,
     LAST_DONOR,
+    MAX_CHAIN_GAP_SIZE,
     MEM_UNALIGNED_WARNING,
     MIN_ASMBL_GAP_SIZE,
     MIN_REF_LEN_PERC,
@@ -907,6 +908,29 @@ class CesarPreprocessor(CommandLineManager):
             seq = reverse_complement(seq)
         return seq
 
+    def _spanning_chain_has_gap(self, chain: Exon2BlockMapper) -> bool:
+        """Scan a spanning interval in query strand order with bounded memory."""
+        start, stop = sorted((chain.qstart, chain.qstop))
+        threshold = self.assembly_gap_size
+        if stop - start < threshold:
+            return False
+        starts = range(start, stop, MAX_CHAIN_GAP_SIZE)
+        trailing = 0
+        for left in starts if chain.qstrand else reversed(starts):
+            right = min(left + MAX_CHAIN_GAP_SIZE, stop)
+            seq = self.extract_query_sequence(chain.qchrom, left, right, chain.qstrand)
+            if len(seq) >= threshold and find_gaps(seq, threshold):
+                return True
+            # Keep only a count, even for runs spanning several whole windows.
+            leading = len(seq) - len(seq.lstrip("Nn"))
+            if trailing + leading >= threshold:
+                return True
+            if leading == len(seq):
+                trailing += leading
+            else:
+                trailing = len(seq) - len(seq.rstrip("Nn"))
+        return False
+
     def get_chain_mappers(self) -> None:
         """
         For each chain provided, extract the subchain and convert it to a
@@ -982,12 +1006,8 @@ class CesarPreprocessor(CommandLineManager):
                         (f"{tr}#{chain_id}", mapper.tchrom, mapper.tstart, mapper.tstop)
                     )
                     if self.disable_spanning_chains:
-                        start, stop = sorted((mapper.qstart, mapper.qstop))
-                        space_seq: str = self.extract_query_sequence(
-                            mapper.qchrom, start, stop, mapper.qstrand
-                        )
-                        space_gaps: bool = find_gaps(space_seq, self.assembly_gap_size)
-                        status: List[str] = MISSING if space_gaps else LOST
+                        space_gaps = self._spanning_chain_has_gap(mapper)
+                        status: str = MISSING if space_gaps else LOST
                         rej_line: str = RejectionReasons.SPANNING_CHAIN_REASON.format(
                             f"{tr}#{chain_id}", status
                         )
@@ -1450,21 +1470,15 @@ class CesarPreprocessor(CommandLineManager):
                             # )
                             # query_start: int = blocks[0][2]
                             # query_end: int = blocks[-1][3]
-                            query_start, query_end = sorted((chain.qstart, chain.qstop))
-                            if query_end - query_start:
-                                seq_in_query: str = self.extract_query_sequence(
-                                    chain.qchrom, query_start, query_end, chain.qstrand
-                                )
+                            if chain.qstart != chain.qstop:
                                 self._to_log(
                                     "Checking space gaps in the likely search space of unaligned projection"
                                 )
-                                space_gaps: bool = find_gaps(
-                                    seq_in_query, self.assembly_gap_size
-                                )
+                                space_gaps = self._spanning_chain_has_gap(chain)
                                 status: str = MISSING if space_gaps else LOST
                             else:
                                 self._to_log(
-                                    "Zero span in query; marking projection as missing",
+                                    "Zero span in query; marking projection as lost",
                                     "warning",
                                 )
                                 status: str = LOST

@@ -252,12 +252,14 @@ def intersect_exons_to_blocks(  ## TODO: clearly must be moved to Exon2BlockMapp
     # A batched subchain may include adjacent blocks outside this transcript.
     # A gap enclosing every exon must survive trimming just as it does when
     # the transcript is processed alone. Do not retain partial terminal gaps.
-    if exons and len(sorted_block_keys) > 1:
+    enclosing_gap = False
+    if exons and sorted_block_keys:
         for key in (sorted_block_keys[0], sorted_block_keys[-1]):
             if "_" not in key:
                 continue
             start, stop = blocks[key][:2]
             if all(start <= exon.start and exon.stop <= stop for exon in exons.values()):
+                enclosing_gap = True
                 sorted_block_keys = [key]
                 blocks = {key: blocks[key]}
                 break
@@ -526,8 +528,9 @@ def intersect_exons_to_blocks(  ## TODO: clearly must be moved to Exon2BlockMapp
         exon2init_cov[e_num] = init_cov
         # dangling_ends[e_num] = cov_status
 
-    # spanning_chain: bool = all(e in missing or e in gap_located for e in exons)
-    spanning_chain: bool = all(
+    # A gap too short or too long to place any exon can still contain
+    # unknown query sequence. Preserve the span for the assembly gap check.
+    spanning_chain: bool = (enclosing_gap and len(missing) == len(exons)) or all(
         e in gap_located or (ex2del[e] and e in missing) for e in exons
     )
     if spanning_chain:
