@@ -249,6 +249,18 @@ def intersect_exons_to_blocks(  ## TODO: clearly must be moved to Exon2BlockMapp
     sorted_block_keys: List[str] = sorted(
         blocks.keys(), key=lambda x: (blocks[x][0], blocks[x][1])
     )
+    # A batched subchain may include adjacent blocks outside this transcript.
+    # A gap enclosing every exon must survive trimming just as it does when
+    # the transcript is processed alone. Do not retain partial terminal gaps.
+    if exons and len(sorted_block_keys) > 1:
+        for key in (sorted_block_keys[0], sorted_block_keys[-1]):
+            if "_" not in key:
+                continue
+            start, stop = blocks[key][:2]
+            if all(start <= exon.start and exon.stop <= stop for exon in exons.values()):
+                sorted_block_keys = [key]
+                blocks = {key: blocks[key]}
+                break
     if len(sorted_block_keys) == 1 and "_" in sorted_block_keys[0]:
         upstream_chain_gap: Union[str, None] = sorted_block_keys[0]
         downstream_chain_gap: Union[str, None] = sorted_block_keys[0]

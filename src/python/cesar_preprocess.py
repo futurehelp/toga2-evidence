@@ -893,7 +893,10 @@ class CesarPreprocessor(CommandLineManager):
     def extract_query_sequence(
         self, chrom: str, start: int, stop: int, strand: bool
     ) -> str:
-        """ """
+        """Extract a half-open query interval. Equal endpoints mean zero bases."""
+        # Some twoBitToFa builds interpret equal limits as the whole sequence.
+        if start == stop:
+            return ""
         cmd: str = (
             f"{self.twobit2fa_binary} -seq={chrom} -start={start} -end={stop} "
             f"{self.query} stdout"
