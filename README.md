@@ -62,16 +62,16 @@ flowchart TD
 
 ## Try it without cloning the repository
 
-Use Node.js 20 or later. The release includes the synthetic report, so the demo also works without Python. The link installs a versioned GitHub release asset directly.
+Use Node.js 20 or later. The [npm package](https://www.npmjs.com/package/@toga2-sdk/evidence) includes the synthetic report, so the demo works without Python. The original [GitHub release](https://github.com/futurehelp/toga2-evidence/releases/tag/sdk-v0.1.0) uses the unscoped import name `toga2-evidence`.
 
 ```sh
-npm install https://github.com/futurehelp/toga2-evidence/releases/download/sdk-v0.1.0/toga2-evidence-0.1.0.tgz
+npm install @toga2-sdk/evidence
 npx --no-install toga2-evidence --demo --html demo.html > demo.json
 ```
 
 ```ts
-import { demo } from "toga2-evidence/node"
-import { groupProjections, summarize } from "toga2-evidence"
+import { demo } from "@toga2-sdk/evidence/node"
+import { groupProjections, summarize } from "@toga2-sdk/evidence"
 
 const report = await demo()
 console.log(summarize(report).byReason)

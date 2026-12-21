@@ -4,8 +4,8 @@ Review individual TOGA2 projections from TypeScript. The browser entry reads sav
 
 ```mermaid
 flowchart TD
-    A["Choose an entry point"] --> B["Browser or Node<br/>toga2-evidence"]
-    A --> C["Node only<br/>toga2-evidence/node"]
+    A["Choose an entry point"] --> B["Browser or Node<br/>@toga2-sdk/evidence"]
+    A --> C["Node only<br/>@toga2-sdk/evidence/node"]
     B --> D["parseReport<br/>check schema and base counts"]
     C --> E["demo<br/>packaged synthetic report"]
     C --> F["reviewLoci or reviewManifest<br/>bundled Python review plus py2bit"]
@@ -22,18 +22,18 @@ flowchart TD
 
 ## Install a release
 
-Node 20+ with ESM. The package has no runtime npm dependencies. Install the versioned GitHub asset without cloning the source repository.
+Use Node 20+ with ESM. The package has no runtime npm dependencies. Install the SDK directly from npm without cloning the source repository.
 
 ```sh
-npm install https://github.com/futurehelp/toga2-evidence/releases/download/sdk-v0.1.0/toga2-evidence-0.1.0.tgz
+npm install @toga2-sdk/evidence
 npx --no-install toga2-evidence --demo --html example.html > example.json
 ```
 
 The synthetic example contains six illustrative projections and runs offline without Python. An existing HTML destination is never overwritten.
 
 ```ts
-import { demo } from "toga2-evidence/node"
-import { groupProjections, summarize } from "toga2-evidence"
+import { demo } from "@toga2-sdk/evidence/node"
+import { groupProjections, summarize } from "@toga2-sdk/evidence"
 
 const report = await demo()
 const counts = summarize(report)
@@ -46,7 +46,7 @@ const groups = groupProjections(report)
 Import only the root module in client code. Pass a JSON string or an already decoded object to `parseReport`. It validates schema version 1, integer counts, partition sums, aligned base totals and supported review codes. Invalid input throws `TypeError` or a JSON syntax error. Structural validation cannot authenticate the underlying assembly.
 
 ```ts
-import { parseReport, summarize } from "toga2-evidence"
+import { parseReport, summarize } from "@toga2-sdk/evidence"
 
 export async function readSelection(file: File) {
   const report = parseReport(await file.text())
@@ -61,7 +61,7 @@ export async function readSelection(file: File) {
 Use a local Node process or a trusted server environment. Install `py2bit` in Python 3.10+ with `python3 -m pip install py2bit==1.0.2`. Select its interpreter through `python` in the options or the `PYTHON` environment variable. The default is `python3`. You do not need a TOGA2 installation for a saved run.
 
 ```ts
-import { reviewLoci } from "toga2-evidence/node"
+import { reviewLoci } from "@toga2-sdk/evidence/node"
 
 const report = await reviewLoci([{
   sample: "assembly-A",
@@ -95,7 +95,7 @@ npx --no-install toga2-evidence --manifest runs.tsv --html review.html > review.
 ```
 
 ```ts
-import { reviewManifest } from "toga2-evidence/node"
+import { reviewManifest } from "@toga2-sdk/evidence/node"
 
 const report = await reviewManifest("runs.tsv", {
   minBp: 30,
@@ -116,7 +116,7 @@ python3 src/python/utils/review_losses.py --manifest runs.tsv --html review.html
 
 ```ts
 import { once } from "node:events"
-import { runToga2 } from "toga2-evidence/node"
+import { runToga2 } from "@toga2-sdk/evidence/node"
 
 const proc = runToga2(["--help"], { executable: "/opt/TOGA2/toga2.py" })
 const [exitCode] = await once(proc, "close")

@@ -39,9 +39,9 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm test
-          npm pack
+          npm pack --pack-destination "$RUNNER_TEMP" --json > "$RUNNER_TEMP/pack.json"
           mkdir -p "$RUNNER_TEMP/sdk-consumer"
-          package="$PWD/toga2-evidence-$(node -p 'require("./package.json").version').tgz"
+          package="$RUNNER_TEMP/$(node -p 'require(process.env.RUNNER_TEMP + "/pack.json")[0].filename')"
           cd "$RUNNER_TEMP/sdk-consumer"
           npm install --prefix . --offline --ignore-scripts --no-audit --no-fund "$package"
           PYTHON=/absent ./node_modules/.bin/toga2-evidence --demo --html demo.html > demo.json

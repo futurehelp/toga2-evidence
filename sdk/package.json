@@ -1,8 +1,19 @@
 {
-  "name": "toga2-evidence",
+  "name": "@toga2-sdk/evidence",
   "version": "0.1.0",
   "description": "Review TOGA2 projections and assembly gaps in TypeScript, Node and the browser",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "keywords": [
+    "toga2",
+    "comparative-genomics",
+    "bioinformatics",
+    "genome-assembly",
+    "typescript"
+  ],
   "type": "module",
   "repository": {
     "type": "git",
