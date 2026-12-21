@@ -1,0 +1,47 @@
+{
+  "name": "toga2-evidence",
+  "version": "0.1.0",
+  "description": "Review TOGA2 projections and assembly gaps in TypeScript, Node and the browser",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/futurehelp/toga2-evidence.git",
+    "directory": "sdk"
+  },
+  "homepage": "https://github.com/futurehelp/toga2-evidence#readme",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "types": "./build/src/index.d.ts",
+      "import": "./build/src/index.js"
+    },
+    "./node": {
+      "types": "./build/src/node.d.ts",
+      "import": "./build/src/node.js"
+    }
+  },
+  "types": "./build/src/index.d.ts",
+  "bin": {
+    "toga2-evidence": "build/src/cli.js"
+  },
+  "files": [
+    "build/src/*.js",
+    "build/src/*.d.ts",
+    "build/python/*.py",
+    "build/demo/*.json",
+    "build/demo/*.html",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc && node build/scripts/pack.js",
+    "test": "npm run build && node --test build/test/*.test.js",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "~5.9.3"
+  }
+}
